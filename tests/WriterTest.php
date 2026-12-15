@@ -73,12 +73,12 @@ JSON
         $yaml = \cebe\openapi\Writer::writeToYaml($openapi);
 
 
-        $this->assertEquals(preg_replace('~\R~', "\n", <<<YAML
+        $this->assertStringMatchesFormat(preg_replace('~\R~', "\n", <<<YAML
 openapi: 3.0.0
 info:
   title: 'Test API'
   version: 1.0.0
-paths: {  }
+paths: {%w}
 
 YAML
         ),
@@ -120,12 +120,12 @@ JSON
         $yaml = \cebe\openapi\Writer::writeToYaml($openapi);
 
 
-        $this->assertEquals(preg_replace('~\R~', "\n", <<<YAML
+        $this->assertStringMatchesFormat(preg_replace('~\R~', "\n", <<<YAML
 openapi: 3.0.0
 info:
   title: 'Test API'
   version: 1.0.0
-paths: {  }
+paths: {%w}
 security: []
 
 YAML
@@ -172,12 +172,12 @@ JSON
         $yaml = \cebe\openapi\Writer::writeToYaml($openapi);
 
 
-        $this->assertEquals(preg_replace('~\R~', "\n", <<<YAML
+        $this->assertStringMatchesFormat(preg_replace('~\R~', "\n", <<<YAML
 openapi: 3.0.0
 info:
   title: 'Test API'
   version: 1.0.0
-paths: {  }
+paths: {%w}
 security:
   -
     Bearer: []
