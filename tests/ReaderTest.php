@@ -128,114 +128,39 @@ JSON
         $this->assertEquals($expectedArray, $inlineYamlExample);
     }
 
-    public function testGetRawSpecData()
+    public function testSerializedDocumentOnlyContainsCurrentValues()
     {
-        $spec = <<<YML
-openapi: "3.0.0"
+        $openapi = \cebe\openapi\Reader::readFromYaml(<<<'YAML'
+openapi: 3.0.0
 info:
+  title: Original title
   version: 1.0.0
-  title: Check storage of raw spec data
-
-paths:
-  /:
-    get:
-      summary: List
-      operationId: list
-      responses:
-        '200':
-          description: The information
-
+paths: {}
 components:
   schemas:
     User:
       type: object
-      properties:
-        id:
-          type: integer
-        name:
-          type: string
-    
     Post:
       type: object
       properties:
-        id:
-          type: integer
-        title:
-          type: string
         user:
-          \$ref: "#/components/schemas/User"
+          $ref: '#/components/schemas/User'
+YAML
+        );
+        $openapi->info->title = 'Updated title';
 
-YML;
+        $serialized = serialize($openapi);
+        $this->assertStringNotContainsString('Original title', $serialized);
+        $this->assertSame(1, substr_count($serialized, '#/components/schemas/User'));
 
-        $openapi = \cebe\openapi\Reader::readFromYaml($spec);
-        $this->assertSame($openapi->getRawSpecData(), [
-            'openapi' => '3.0.0',
-            'info' => [
-                'version' => '1.0.0',
-                'title' => 'Check storage of raw spec data',
-            ],
-            'paths' => [
-                '/' => [
-                    'get' => [
-                        'summary' => 'List',
-                        'operationId' => 'list',
-                        'responses' => [
-                            '200' => [
-                                'description' => 'The information',
-                            ]
-                        ]
-                    ]
-                ]
-            ],
-            'components' => [
-                'schemas' => [
-                    'User' => [
-                        'type' => 'object',
-                        'properties' => [
-                            'id' => [
-                                'type' => 'integer',
-                            ],
-                            'name' => [
-                                'type' => 'string',
-                            ]
-                        ]
-                    ],
-                    'Post' => [
-                        'type' => 'object',
-                        'properties' => [
-                            'id' => [
-                                'type' => 'integer',
-                            ],
-                            'title' => [
-                                'type' => 'string',
-                            ],
-                            'user' => [
-                                '$ref' => '#/components/schemas/User',
-                            ]
-                        ]
-                    ]
-                ]
-            ]
-        ]);
-
-        $this->assertSame($openapi->components->schemas['User']->getRawSpecData(), [
-            'type' => 'object',
-            'properties' => [
-                'id' => [
-                    'type' => 'integer',
-                ],
-                'name' => [
-                    'type' => 'string',
-                ]
-            ]
-        ]);
-
-        $this->assertSame($openapi->components->schemas['Post']->properties['user']->getRawSpecData(), [
-            '$ref' => '#/components/schemas/User',
-        ]);
-
+        $restored = unserialize($serialized);
+        $this->assertSame('Updated title', $restored->info->title);
+        $restored->resolveReferences(new \cebe\openapi\ReferenceContext($restored, '/openapi.yaml'));
+        $this->assertSame(
+            $restored->components->schemas['User'],
+            $restored->components->schemas['Post']->properties['user']
+        );
     }
-
 
     // TODO test invalid JSON
     // TODO test invalid YAML

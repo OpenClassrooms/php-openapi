@@ -26,6 +26,13 @@ Supported OpenAPI versions:
 
 - PHP 8.2 or higher
 
+## Migrating from 2.x
+
+Parsed objects no longer retain their original input arrays. The `RawSpecDataInterface`
+interface and `getRawSpecData()` method have been removed. Keep the decoded input
+separately if you need the original values. Use `getSerializableData()` to export
+the current state, including any edits and resolved references.
+
 ## Usage
 
 ### CLI Tool

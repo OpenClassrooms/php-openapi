@@ -14,7 +14,6 @@ use cebe\openapi\json\InvalidJsonPointerSyntaxException;
 use cebe\openapi\json\JsonPointer;
 use cebe\openapi\json\JsonReference;
 use cebe\openapi\json\NonexistentJsonPointerReferenceException;
-use cebe\openapi\RawSpecDataInterface;
 use cebe\openapi\ReferenceContext;
 use cebe\openapi\SpecObjectInterface;
 
@@ -26,14 +25,8 @@ use cebe\openapi\SpecObjectInterface;
  * @link https://tools.ietf.org/html/rfc6901
  *
  */
-class Reference implements SpecObjectInterface, DocumentContextInterface, RawSpecDataInterface
+class Reference implements SpecObjectInterface, DocumentContextInterface
 {
-    /**
-     * Holds raw spec data
-     * @var array
-     */
-    private $_rawSpec;
-
     /**
      * @var string
      */
@@ -79,7 +72,6 @@ class Reference implements SpecObjectInterface, DocumentContextInterface, RawSpe
      */
     public function __construct(array $data, ?string $to = null)
     {
-        $this->_rawSpec = $data;
         if (!isset($data['$ref'])) {
             throw new TypeErrorException(
                 "Unable to instantiate Reference Object with data '" . print_r($data, true) . "'."
@@ -453,10 +445,5 @@ class Reference implements SpecObjectInterface, DocumentContextInterface, RawSpe
     public function getDocumentPosition(): ?JsonPointer
     {
         return $this->_jsonPointer;
-    }
-
-    public function getRawSpecData(): array
-    {
-        return $this->_rawSpec;
     }
 }
